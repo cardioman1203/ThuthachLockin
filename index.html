@@ -1,0 +1,307 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital Skills Quiz – Thử thách kỹ năng số</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f9;color:#172033;font:16px/1.6 Arial,sans-serif}
+header{background:linear-gradient(120deg,#172554,#2563eb);color:white;padding:36px 20px 65px}
+.container{width:min(850px,calc(100% - 30px));margin:auto}
+header h1{font-size:clamp(25px,5vw,38px);margin:8px 0}
+header p{color:#dbeafe;margin:0}
+main{margin-top:-35px;position:relative}
+.card{background:white;border:1px solid #e2e8f0;border-radius:18px;padding:25px;box-shadow:0 10px 30px #17255412}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tag{background:#eaf0ff;color:#2449a8;padding:5px 13px;border-radius:30px;font-weight:bold}
+.progress-info{display:flex;justify-content:space-between;color:#64748b;font-size:14px;margin:20px 0 7px}
+.track{height:9px;background:#e2e8f0;border-radius:20px;overflow:hidden}
+.fill{height:100%;width:0;background:#2563eb;transition:width .2s}
+h2{font-size:21px;line-height:1.4;margin:24px 0 18px}
+.answers{display:grid;gap:12px}
+.answer{display:flex;align-items:flex-start;gap:12px;width:100%;padding:14px;background:white;border:1.5px solid #dbe2ec;border-radius:12px;text-align:left;font:inherit;color:#172033;cursor:pointer}
+.answer:hover:not(:disabled){border-color:#2563eb;background:#f8faff}
+.answer:focus-visible,button:focus-visible{outline:3px solid #93c5fd;outline-offset:3px}
+.key{flex-shrink:0;width:28px;height:28px;border-radius:8px;background:#edf2f7;display:grid;place-items:center;font-weight:bold}
+.answer:disabled{cursor:default;opacity:1}
+.answer.correct{border-color:#16a34a;background:#eaf8ef}
+.answer.correct .key{background:#bbf7d0;color:#166534}
+.answer.wrong{border-color:#dc2626;background:#fff0ee}
+.answer.wrong .key{background:#fecaca;color:#991b1b}
+.feedback{margin-top:18px;padding:15px;border-radius:12px;background:#f1f5f9}
+.feedback.good{background:#eaf8ef;border:1px solid #bbf7d0}
+.feedback.bad{background:#fff0ee;border:1px solid #fecaca}
+.feedback strong{display:block;margin-bottom:5px}
+.actions{display:flex;justify-content:space-between;gap:12px;margin-top:22px}
+button.primary,button.secondary{padding:12px 20px;border:0;border-radius:10px;font:inherit;font-weight:bold;cursor:pointer}
+.primary{background:#2563eb;color:white}
+.primary:hover{background:#1d4ed8}
+.primary:disabled{background:#aab7d2;cursor:not-allowed}
+.secondary{background:#e9eef5;color:#25345a}
+.hidden{display:none!important}
+.result{text-align:center;padding:20px 0}
+.big{font-size:65px;font-weight:850;color:#2563eb;margin:15px 0}
+footer{text-align:center;padding:28px 15px;color:#64748b;font-size:14px}
+@media(max-width:550px){
+ .card{padding:18px}
+ .actions{flex-direction:column-reverse}
+ .actions button{width:100%}
+ h2{font-size:19px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<div class="container">
+<div style="letter-spacing:2px;font-size:12px;font-weight:bold">HEALTH & FITNESS QUIZ</div>
+<h1>Digital Skills Quiz</h1>
+<p>Thử thách kiến thức dinh dưỡng và tập luyện thể hình</p>
+</div>
+</header>
+
+<main class="container">
+<section class="card" id="quiz">
+<div id="quizView">
+<div class="top">
+<span class="tag" id="number">Câu 1 / 10</span>
+<strong id="score">Điểm: 0 / 10</strong>
+</div>
+
+<div class="progress-info">
+<span>Tiến độ</span>
+<span id="percent">0%</span>
+</div>
+<div class="track" id="progress" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
+<div class="fill" id="bar"></div>
+</div>
+
+<h2 id="question" tabindex="-1"></h2>
+<div class="answers" id="answers"></div>
+<div class="feedback hidden" id="feedback" role="status" aria-live="polite"></div>
+
+<div class="actions">
+<button class="secondary" id="restart">Chơi lại</button>
+<button class="primary" id="next" disabled>Tiếp theo</button>
+</div>
+</div>
+
+<div class="result hidden" id="result" aria-live="polite">
+<span class="tag">HOÀN THÀNH THỬ THÁCH</span>
+<div class="big" id="finalScore">0/10</div>
+<h2 id="resultTitle">Bạn đã hoàn thành!</h2>
+<p id="resultText"></p>
+<button class="primary" id="again">Làm lại từ đầu</button>
+</div>
+</section>
+</main>
+
+<footer>Ứng dụng minh họa phục vụ học tập.</footer>
+
+<script>
+"use strict";
+
+const questions = [
+{
+q:"1. Chất dinh dưỡng nào đóng vai trò quan trọng trong việc xây dựng và phục hồi cơ bắp?",
+a:["Carbohydrate","Protein","Chất xơ","Vitamin C"],
+c:1,
+e:"Protein cung cấp axit amin cần thiết cho quá trình tổng hợp và sửa chữa mô cơ sau tập luyện."
+},
+{
+q:"2. Nhóm thực phẩm nào là nguồn carbohydrate tốt cho người tập gym?",
+a:["Gạo, khoai lang và yến mạch","Nước ngọt có gas","Kẹo và bánh ngọt","Chỉ có thịt và cá"],
+c:0,
+e:"Gạo, khoai lang và yến mạch cung cấp carbohydrate, nguồn năng lượng quan trọng cho hoạt động thể chất."
+},
+{
+q:"3. Vai trò của chất béo lành mạnh đối với cơ thể là gì?",
+a:["Hoàn toàn không có vai trò","Chỉ làm tăng mỡ bụng","Hỗ trợ hấp thu vitamin và sản xuất hormone","Thay thế hoàn toàn protein"],
+c:2,
+e:"Chất béo lành mạnh hỗ trợ hấp thu vitamin tan trong dầu (A, D, E, K), cấu trúc tế bào và hoạt động hormone."
+},
+{
+q:"4. Muốn giảm mỡ cơ thể một cách bền vững, nguyên tắc dinh dưỡng nào phù hợp?",
+a:["Nhịn ăn hoàn toàn","Cắt bỏ mọi loại carbohydrate","Chỉ ăn một bữa mỗi ngày","Tạo thâm hụt calo hợp lý và duy trì dinh dưỡng cân bằng"],
+c:3,
+e:"Giảm mỡ thường cần thâm hụt năng lượng vừa phải, kết hợp ăn uống cân bằng và hoạt động thể chất đều đặn."
+},
+{
+q:"5. Thực phẩm nào dưới đây là nguồn protein tốt?",
+a:["Ức gà, trứng, cá và đậu phụ","Nước ngọt","Kẹo dẻo","Dầu ăn"],
+c:0,
+e:"Thịt gia cầm, trứng, cá và đậu phụ là những nguồn protein phổ biến, cung cấp axit amin cho cơ thể."
+},
+{
+q:"6. Vì sao cần uống đủ nước khi tập gym?",
+a:["Để thay thế hoàn toàn bữa ăn","Để hỗ trợ điều hòa thân nhiệt và duy trì hoạt động cơ thể","Để làm tăng cơ ngay lập tức","Để không cần nghỉ giữa các hiệp"],
+c:1,
+e:"Nước giúp điều hòa thân nhiệt, duy trì tuần hoàn và cân bằng dịch. Nhu cầu tăng khi vận động và đổ mồ hôi nhiều."
+},
+{
+q:"7. Sau một buổi tập sức mạnh, yếu tố nào hỗ trợ phục hồi cơ bắp?",
+a:["Tập nặng liên tục không nghỉ","Không ăn uống sau tập","Dinh dưỡng đầy đủ, ngủ đủ và thời gian phục hồi","Chỉ sử dụng thực phẩm bổ sung"],
+c:2,
+e:"Cơ bắp cần thời gian phục hồi, protein, năng lượng và giấc ngủ phù hợp để thích nghi với quá trình tập luyện."
+},
+{
+q:"8. Vitamin và khoáng chất có vai trò gì đối với người tập gym?",
+a:["Không cần thiết nếu ăn nhiều protein","Chỉ có tác dụng tăng cân","Có thể thay thế hoàn toàn thực phẩm","Hỗ trợ nhiều chức năng sinh lý và chuyển hóa của cơ thể"],
+c:3,
+e:"Vitamin và khoáng chất tham gia vào chuyển hóa năng lượng, chức năng cơ, xương, thần kinh và nhiều quá trình khác."
+},
+{
+q:"9. Khi muốn tăng cơ, chế độ ăn nào thường phù hợp hơn?",
+a:["Ăn đủ năng lượng, protein và các nhóm chất kết hợp tập luyện tăng tiến","Chỉ ăn rau xanh","Loại bỏ hoàn toàn chất béo","Bỏ bữa sáng và tối"],
+c:0,
+e:"Tăng cơ cần tập luyện sức mạnh có tiến triển, đủ năng lượng, protein và chế độ ăn cân bằng."
+},
+{
+q:"10. Dấu hiệu nào cho thấy bạn nên dừng buổi tập và chú ý đến sức khỏe?",
+a:["Cảm giác cơ hoạt động khi tập","Đổ mồ hôi nhẹ","Đau ngực, chóng mặt nghiêm trọng hoặc khó thở bất thường","Cảm thấy hơi mỏi cơ sau hiệp tập"],
+c:2,
+e:"Đau ngực, chóng mặt nghiêm trọng hoặc khó thở bất thường là dấu hiệu cảnh báo. Hãy dừng tập và tìm trợ giúp y tế phù hợp."
+}
+];
+
+let current=0;
+let score=0;
+let answered=false;
+
+const $=id=>document.getElementById(id);
+const letters=["A","B","C","D"];
+
+function render(){
+ answered=false;
+ const item=questions[current];
+
+ $("number").textContent=`Câu ${current+1} / 10`;
+ $("score").textContent=`Điểm: ${score} / 10`;
+ $("question").textContent=item.q;
+ $("percent").textContent=`${Math.round(current/10*100)}%`;
+ $("bar").style.width=`${current/10*100}%`;
+ $("progress").setAttribute("aria-valuenow",String(current));
+ $("feedback").className="feedback hidden";
+ $("feedback").replaceChildren();
+ $("next").disabled=true;
+ $("next").textContent=current===9?"Xem kết quả":"Tiếp theo";
+
+ const container=$("answers");
+ container.replaceChildren();
+
+ item.a.forEach((choice,index)=>{
+  const button=document.createElement("button");
+  button.type="button";
+  button.className="answer";
+
+  const key=document.createElement("span");
+  key.className="key";
+  key.textContent=letters[index];
+
+  const text=document.createElement("span");
+  text.textContent=choice;
+
+  button.append(key,text);
+  button.addEventListener("click",()=>selectAnswer(index));
+  container.append(button);
+ });
+}
+
+function selectAnswer(index){
+ if(answered)return;
+ answered=true;
+
+ const item=questions[current];
+ const correct=index===item.c;
+
+ if(correct)score++;
+
+ [...$("answers").children].forEach((button,i)=>{
+  button.disabled=true;
+  if(i===item.c)button.classList.add("correct");
+  else if(i===index)button.classList.add("wrong");
+ });
+
+ const feedback=$("feedback");
+ feedback.className=`feedback ${correct?"good":"bad"}`;
+
+ const heading=document.createElement("strong");
+ heading.textContent=correct?"Chính xác!":"Chưa chính xác.";
+
+ const explanation=document.createElement("span");
+ explanation.textContent=item.e;
+
+ feedback.append(heading,explanation);
+
+ $("score").textContent=`Điểm: ${score} / 10`;
+ $("percent").textContent=`${Math.round((current+1)/10*100)}%`;
+ $("bar").style.width=`${(current+1)/10*100}%`;
+ $("progress").setAttribute("aria-valuenow",String(current+1));
+
+ $("next").disabled=false;
+ $("next").focus();
+}
+
+function nextQuestion(){
+ if(!answered)return;
+
+ if(current<9){
+  current++;
+  render();
+  $("question").focus();
+ }else{
+  showResult();
+ }
+}
+
+function showResult(){
+ $("quizView").classList.add("hidden");
+ $("result").classList.remove("hidden");
+
+ $("finalScore").textContent=`${score}/10`;
+
+ $("resultTitle").textContent=
+  score===10?"Xuất sắc! Bạn đã trả lời đúng tất cả.": 
+  score===0?"Bạn đã hoàn thành thử thách!":"Bạn đã hoàn thành bài kiểm tra!";
+
+ $("resultText").textContent=
+  score===10?"Bạn nắm vững các kiến thức dinh dưỡng và tập luyện trong bộ câu hỏi này.":
+  score===0?"Hãy xem lại kiến thức và thử sức thêm một lần nữa nhé.":
+  `Bạn trả lời đúng ${score} trên 10 câu. Hãy tiếp tục luyện tập và bổ sung kiến thức.`;
+
+ $("again").focus();
+}
+
+function restart(){
+ current=0;
+ score=0;
+ answered=false;
+
+ $("result").classList.add("hidden");
+ $("quizView").classList.remove("hidden");
+
+ render();
+ $("question").focus();
+}
+
+$("next").addEventListener("click",nextQuestion);
+$("restart").addEventListener("click",restart);
+$("again").addEventListener("click",restart);
+
+document.addEventListener("keydown",event=>{
+ if(event.altKey||event.ctrlKey||event.metaKey)return;
+ if($("quizView").classList.contains("hidden"))return;
+
+ if(!answered && ["1","2","3","4"].includes(event.key)){
+  selectAnswer(Number(event.key)-1);
+ }else if(answered && event.key==="Enter"){
+  nextQuestion();
+ }
+});
+
+render();
+</script>
+</body>
+</html>
